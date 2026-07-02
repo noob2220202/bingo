@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -114,12 +115,12 @@ export default function AdminUsersPage() {
         a.click();
         document.body.removeChild(a);
         window.URL.revokeObjectURL(url);
-        alert('백업 파일이 다운로드되었습니다.');
+        toast.success('백업 파일이 다운로드되었습니다.');
       } else {
-        alert('백업 다운로드에 실패했습니다.');
+        toast.error('백업 다운로드에 실패했습니다.');
       }
     } catch (error) {
-      alert('백업 다운로드에 실패했습니다.');
+      toast.error('백업 다운로드에 실패했습니다.');
     }
   };
 
@@ -135,15 +136,15 @@ export default function AdminUsersPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert(data.message);
+        toast.warning(data.message);
         setShowMaskConfirm(false);
         loadUsers();
         loadUnmaskedCount();
       } else {
-        alert(data.error || '마스킹에 실패했습니다.');
+        toast.error(data.error || '마스킹에 실패했습니다.');
       }
     } catch (error) {
-      alert('마스킹에 실패했습니다.');
+      toast.error('마스킹에 실패했습니다.');
     } finally {
       setMasking(false);
     }
@@ -206,15 +207,15 @@ export default function AdminUsersPage() {
 
       const result = await response.json();
       if (result.success) {
-        alert('저장되었습니다.');
+        toast.success('저장되었습니다.');
         setEditMode(false);
         loadUsers();
         setSelectedUser({ ...selectedUser, ...editData });
       } else {
-        alert(result.error || '저장에 실패했습니다.');
+        toast.error(result.error || '저장에 실패했습니다.');
       }
     } catch (error) {
-      alert('저장에 실패했습니다.');
+      toast.error('저장에 실패했습니다.');
     } finally {
       setUpdating(null);
     }
@@ -223,7 +224,7 @@ export default function AdminUsersPage() {
   const handleChangePassword = async () => {
     if (!selectedUser || !newPassword) return;
     if (newPassword.length < 6) {
-      alert('비밀번호는 6자 이상이어야 합니다.');
+      toast.warning('비밀번호는 6자 이상이어야 합니다.');
       return;
     }
 
@@ -241,13 +242,13 @@ export default function AdminUsersPage() {
 
       const result = await response.json();
       if (result.success) {
-        alert('비밀번호가 변경되었습니다.');
+        toast.success('비밀번호가 변경되었습니다.');
         setNewPassword('');
       } else {
-        alert(result.error || '비밀번호 변경에 실패했습니다.');
+        toast.error(result.error || '비밀번호 변경에 실패했습니다.');
       }
     } catch (error) {
-      alert('비밀번호 변경에 실패했습니다.');
+      toast.error('비밀번호 변경에 실패했습니다.');
     } finally {
       setUpdating(null);
     }
@@ -257,7 +258,7 @@ export default function AdminUsersPage() {
     if (!selectedUser || !balanceAdjust) return;
     const amount = parseInt(balanceAdjust);
     if (isNaN(amount) || amount <= 0) {
-      alert('올바른 금액을 입력하세요.');
+      toast.warning('올바른 금액을 입력하세요.');
       return;
     }
 
@@ -275,16 +276,16 @@ export default function AdminUsersPage() {
 
       const result = await response.json();
       if (result.success) {
-        alert(`잔액이 ${type === 'add' ? '추가' : '차감'}되었습니다.`);
+        toast.success(`잔액이 ${type === 'add' ? '추가' : '차감'}되었습니다.`);
         setBalanceAdjust('');
         const newBalance = selectedUser.balance + (type === 'add' ? amount : -amount);
         setSelectedUser({ ...selectedUser, balance: newBalance });
         setUsers(users.map(u => u.id === selectedUser.id ? { ...u, balance: newBalance } : u));
       } else {
-        alert(result.error || '잔액 조정에 실패했습니다.');
+        toast.error(result.error || '잔액 조정에 실패했습니다.');
       }
     } catch (error) {
-      alert('잔액 조정에 실패했습니다.');
+      toast.error('잔액 조정에 실패했습니다.');
     } finally {
       setUpdating(null);
     }
@@ -308,7 +309,7 @@ export default function AdminUsersPage() {
       const result = await response.json();
       if (result.success) {
         const isDistributor = !selectedUser.is_distributor;
-        alert(isDistributor ? `총판으로 등록되었습니다. 코드: ${result.distributorCode}` : '총판이 해제되었습니다.');
+        toast.success(isDistributor ? `총판으로 등록되었습니다. 코드: ${result.distributorCode}` : '총판이 해제되었습니다.');
         setSelectedUser({ 
           ...selectedUser, 
           is_distributor: isDistributor ? 1 : 0,
@@ -316,10 +317,10 @@ export default function AdminUsersPage() {
         });
         loadUsers();
       } else {
-        alert(result.error || '총판 설정에 실패했습니다.');
+        toast.error(result.error || '총판 설정에 실패했습니다.');
       }
     } catch (error) {
-      alert('총판 설정에 실패했습니다.');
+      toast.error('총판 설정에 실패했습니다.');
     } finally {
       setUpdating(null);
     }

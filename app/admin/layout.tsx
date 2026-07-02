@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 
 const adminMenus = [
   { href: '/admin', label: '대시보드', icon: LayoutDashboard },
@@ -49,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       return;
     }
     if (user?.role !== 'ADMIN') {
-      alert('관리자 권한이 필요합니다.');
+      toast.error('관리자 권한이 필요합니다.');
       router.push('/');
     }
   }, [isLoggedIn, user]);
@@ -64,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   }
 
   return (
-    <div className="min-h-screen bg-game-dark">
+    <div className="min-h-screen">
       {/* 모바일 헤더 */}
       <div className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-game-card border-b border-white/10 z-50 flex items-center justify-between px-4">
         <Button variant="ghost" size="icon" onClick={() => setIsSidebarOpen(!isSidebarOpen)}>
@@ -75,7 +76,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </div>
 
       {/* 사이드바 */}
-      <aside className={`fixed top-0 left-0 h-full w-64 bg-game-card border-r border-white/10 z-40 transform transition-transform duration-300 lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed top-0 left-0 h-full w-64 bg-[#04050d]/80 backdrop-blur-2xl border-r border-white/[0.07] z-40 transform transition-transform duration-300 lg:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="p-6 border-b border-white/10">
           <Link href="/admin" className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta flex items-center justify-center">

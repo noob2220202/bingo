@@ -170,11 +170,34 @@ export function getPhaseName(phase: string): string {
 // 방 타입별 색상
 export function getRoomColor(type: string): string {
   const colors: Record<string, string> = {
+    'ROOM_10000': 'neon-green',
     'ROOM_20000': 'neon-cyan',
     'ROOM_50000': 'neon-magenta',
     'ROOM_100000': 'neon-gold',
   };
   return colors[type] || 'gray';
+}
+
+// 방 타입별 테마 (색상 분기 로직 단일화)
+export type RoomThemeKey = 'green' | 'cyan' | 'magenta' | 'gold';
+export interface RoomTheme {
+  key: RoomThemeKey;
+  text: string;
+  border: string;
+  borderHover: string;
+  bg: string;
+  hex: string;
+}
+
+const ROOM_THEMES: Record<string, RoomTheme> = {
+  ROOM_10000: { key: 'green', text: 'text-green-400', border: 'border-green-500/30', borderHover: 'hover:border-green-500/60', bg: 'bg-green-500', hex: '#22c55e' },
+  ROOM_20000: { key: 'cyan', text: 'text-cyan-400', border: 'border-cyan-500/30', borderHover: 'hover:border-cyan-500/60', bg: 'bg-cyan-500', hex: '#06b6d4' },
+  ROOM_50000: { key: 'magenta', text: 'text-pink-400', border: 'border-pink-500/30', borderHover: 'hover:border-pink-500/60', bg: 'bg-pink-500', hex: '#ec4899' },
+  ROOM_100000: { key: 'gold', text: 'text-yellow-400', border: 'border-yellow-500/30', borderHover: 'hover:border-yellow-500/60', bg: 'bg-yellow-500', hex: '#eab308' },
+};
+
+export function getRoomTheme(type: string): RoomTheme {
+  return ROOM_THEMES[type] || ROOM_THEMES.ROOM_20000;
 }
 
 // 거래 타입 한글

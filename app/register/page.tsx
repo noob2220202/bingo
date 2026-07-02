@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -102,7 +103,7 @@ export default function RegisterPage() {
     });
 
     if (result.success) {
-      alert("회원가입이 완료되었습니다!");
+      toast.success("회원가입이 완료되었습니다! 로그인해 주세요.");
       router.push("/login");
     } else {
       setError(result.error || "회원가입에 실패했습니다.");
@@ -110,24 +111,22 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 cyber-grid-bg">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-1/3 left-1/4 w-96 h-96 bg-neon-cyan/10 rounded-full blur-3xl" />
-        <div className="absolute bottom-1/3 right-1/4 w-96 h-96 bg-neon-magenta/10 rounded-full blur-3xl" />
-      </div>
-
+    <div className="min-h-screen flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="w-full max-w-md relative z-10"
       >
         <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center gap-2">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta flex items-center justify-center">
-              <span className="text-2xl font-bold text-game-dark">B</span>
+          <Link href="/" className="group inline-flex items-center gap-2.5">
+            <div className="relative">
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta blur-lg opacity-60 group-hover:opacity-100 transition-opacity" />
+              <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta flex items-center justify-center">
+                <span className="text-2xl font-display font-black text-game-dark">B</span>
+              </div>
             </div>
-            <span className="text-2xl font-display font-bold text-white">
-              BINGO<span className="text-neon-cyan">BLITZ</span>
+            <span className="text-2xl font-display font-bold text-white tracking-wide">
+              BINGO<span className="text-gradient-animated">BLITZ</span>
             </span>
           </Link>
         </div>

@@ -3,8 +3,48 @@ const { parse } = require('url');
 const next = require('next');
 const sqlite3 = require('sqlite3');
 const path = require('path');
+const jwt = require('jsonwebtoken');
 
 const dev = process.env.NODE_ENV !== 'production';
+
+// ==========================================
+// 인증 (JWT) - REST API와 동일한 시크릿 사용
+// ==========================================
+const JWT_SECRET =
+  process.env.JWT_SECRET ||
+  (dev ? 'bingo-blitz-dev-secret' : null);
+
+if (!JWT_SECRET) {
+  console.error('[FATAL] JWT_SECRET 환경변수가 설정되지 않았습니다. 운영 환경에서는 필수입니다.');
+  process.exit(1);
+}
+
+// 요청 쿠키 문자열에서 특정 쿠키 값 추출
+function parseCookie(cookieHeader, name) {
+  if (!cookieHeader) return null;
+  const cookies = cookieHeader.split(';');
+  for (const c of cookies) {
+    const [k, ...v] = c.trim().split('=');
+    if (k === name) return decodeURIComponent(v.join('='));
+  }
+  return null;
+}
+
+// 소켓 핸드셰이크 쿠키에서 검증된 사용자 정보 추출 (스푸핑 방지)
+function getVerifiedSocketUser(socket) {
+  try {
+    const token = parseCookie(socket.handshake.headers.cookie, 'auth_token');
+    if (!token) return null;
+    const payload = jwt.verify(token, JWT_SECRET);
+    return {
+      oduserId: payload.oduserId,
+      nickname: payload.nickname,
+      role: payload.role || 'USER',
+    };
+  } catch {
+    return null;
+  }
+}
 const hostname = process.env.HOSTNAME || 'localhost';
 const port = parseInt(process.env.PORT || '3000', 10);
 
@@ -251,20 +291,25 @@ function resetRoomSequence(roomId) {
 // 배팅 처리 (잔액 차감 + 거래 기록)
 async function processBet(userId, roomId, betAmount) {
   try {
-    const user = await dbGet('SELECT balance FROM users WHERE id = ?', [userId]);
-    if (!user || user.balance < betAmount) {
+    // 원자적 차감: 잔액이 충분할 때만 1행이 변경된다 (동시 요청 중복 차감 방지)
+    const result = await dbRun(
+      'UPDATE users SET balance = balance - ?, total_bet = total_bet + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND balance >= ?',
+      [betAmount, betAmount, userId, betAmount]
+    );
+
+    if (result.changes === 0) {
       return { success: false, error: '잔액 부족' };
     }
 
-    const newBalance = user.balance - betAmount;
-    
-    await dbRun('UPDATE users SET balance = ?, total_bet = total_bet + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      [newBalance, betAmount, userId]);
-    
+    // 차감이 성공했으므로 갱신 후 잔액을 조회 (원자적 갱신 이후 값이 정확)
+    const user = await dbGet('SELECT balance FROM users WHERE id = ?', [userId]);
+    const newBalance = user.balance;
+    const balanceBefore = newBalance + betAmount;
+
     await dbRun(`INSERT INTO transactions (user_id, type, amount, balance_before, balance_after, status, description, room_id)
            VALUES (?, 'BET', ?, ?, ?, 'COMPLETED', ?, ?)`,
-      [userId, -betAmount, user.balance, newBalance, `${roomId} 배팅`, roomId]);
-    
+      [userId, -betAmount, balanceBefore, newBalance, `${roomId} 배팅`, roomId]);
+
     console.log(`[DB] Bet processed: ${userId} - ₩${betAmount}`);
     return { success: true, newBalance };
   } catch (error) {
@@ -279,15 +324,18 @@ async function processWinning(userId, roomId, prizeAmount, isJackpot) {
     const user = await dbGet('SELECT balance, total_win FROM users WHERE id = ?', [userId]);
     if (!user) return { success: false };
 
-    const newBalance = user.balance + prizeAmount;
-    
-    await dbRun('UPDATE users SET balance = ?, total_win = total_win + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-      [newBalance, prizeAmount, userId]);
-    
+    // 원자적 가산 (동시 갱신 손실 방지)
+    await dbRun('UPDATE users SET balance = balance + ?, total_win = total_win + ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
+      [prizeAmount, prizeAmount, userId]);
+
+    const refreshed = await dbGet('SELECT balance FROM users WHERE id = ?', [userId]);
+    const newBalance = refreshed.balance;
+    const balanceBefore = newBalance - prizeAmount;
+
     const description = isJackpot ? `${roomId} 잭팟 당첨!` : `${roomId} 당첨`;
     await dbRun(`INSERT INTO transactions (user_id, type, amount, balance_before, balance_after, status, description, room_id)
            VALUES (?, 'WIN', ?, ?, ?, 'COMPLETED', ?, ?)`,
-      [userId, prizeAmount, user.balance, newBalance, description, roomId]);
+      [userId, prizeAmount, balanceBefore, newBalance, description, roomId]);
     
     console.log(`[DB] Prize paid: ${userId} + ₩${prizeAmount}`);
     return { success: true, newBalance };
@@ -332,8 +380,19 @@ app.prepare().then(async () => {
 
   const { Server } = require('socket.io');
   const io = new Server(server, {
-    cors: { origin: '*', methods: ['GET', 'POST'] },
+    cors: { origin: '*', methods: ['GET', 'POST'], credentials: true },
     transports: ['websocket', 'polling'],
+  });
+
+  // 연결 시 쿠키 JWT를 검증해 신원을 서버가 결정 (익명 관전은 허용)
+  io.use((socket, next) => {
+    const verified = getVerifiedSocketUser(socket);
+    if (verified) {
+      socket.oduserId = verified.oduserId;
+      socket.nickname = verified.nickname;
+      socket.role = verified.role;
+    }
+    next();
   });
 
   // ==========================================
@@ -497,16 +556,17 @@ app.prepare().then(async () => {
             const player = room.players.get(oduserId);
             if (player) {
               try {
-                // 잔액 복구
-                const user = await dbGet('SELECT balance FROM users WHERE id = ?', [oduserId]);
-                const newBalance = (user?.balance || 0) + betAmount;
-                await dbRun('UPDATE users SET balance = ? WHERE id = ?', [newBalance, oduserId]);
-                
+                // 원자적 잔액 복구
+                await dbRun('UPDATE users SET balance = balance + ? WHERE id = ?', [betAmount, oduserId]);
+                const refreshed = await dbGet('SELECT balance FROM users WHERE id = ?', [oduserId]);
+                const newBalance = refreshed?.balance || 0;
+                const balanceBefore = newBalance - betAmount;
+
                 // 거래 내역 기록
                 await dbRun(
                   `INSERT INTO transactions (user_id, type, amount, balance_before, balance_after, status, description, created_at)
                    VALUES (?, 'REFUND', ?, ?, ?, 'COMPLETED', '인원 부족으로 환불', datetime('now', '+9 hours'))`,
-                  [oduserId, betAmount, user?.balance || 0, newBalance]
+                  [oduserId, betAmount, balanceBefore, newBalance]
                 );
                 
                 // 클라이언트에 잔액 업데이트 전송
@@ -813,10 +873,13 @@ app.prepare().then(async () => {
 
     broadcastStats();
 
-    socket.on('auth', (data) => {
-      socket.oduserId = data.oduserId;
-      socket.nickname = data.nickname;
-      console.log(`[Socket] Auth: ${data.nickname} (${data.oduserId})`);
+    // 신원은 핸드셰이크 쿠키(JWT)로만 결정한다. 클라이언트가 보낸 oduserId는 신뢰하지 않는다.
+    socket.on('auth', () => {
+      if (socket.oduserId) {
+        console.log(`[Socket] Auth verified: ${socket.nickname} (${socket.oduserId})`);
+      } else {
+        console.log(`[Socket] Auth rejected: no valid token`);
+      }
     });
 
     socket.on('join:main', () => {
@@ -1219,7 +1282,16 @@ app.prepare().then(async () => {
     // ==========================================
     // 관리자 이벤트
     // ==========================================
+    // 관리자 권한 확인 (JWT role 기반). 미인가 시 이벤트 무시 + 에러 전송.
+    function requireAdmin() {
+      if (socket.role === 'ADMIN') return true;
+      console.warn(`[Admin] Unauthorized admin action attempt by ${socket.oduserId || socket.id}`);
+      socket.emit('admin:error', { message: '관리자 권한이 필요합니다.' });
+      return false;
+    }
+
     socket.on('admin:subscribe', () => {
+      if (!requireAdmin()) return;
       socket.join('admin');
       console.log(`[Admin] ${socket.id} subscribed to admin events`);
       // 즉시 방 인원수 전송
@@ -1227,6 +1299,7 @@ app.prepare().then(async () => {
     });
 
     socket.on('admin:getRoomPlayers', ({ roomId }) => {
+      if (!requireAdmin()) return;
       const room = rooms.get(roomId);
       if (!room) {
         socket.emit('admin:roomPlayers', { roomId, players: [] });
@@ -1243,6 +1316,7 @@ app.prepare().then(async () => {
     });
 
     socket.on('admin:kickPlayer', ({ roomId, oduserId }) => {
+      if (!requireAdmin()) return;
       const room = rooms.get(roomId);
       if (!room) {
         socket.emit('admin:playerKicked', { success: false, message: '방을 찾을 수 없습니다.' });
@@ -1280,6 +1354,7 @@ app.prepare().then(async () => {
 
     // 방 잠금
     socket.on('admin:lockRoom', async ({ roomId }) => {
+      if (!requireAdmin()) return;
       try {
         lockedRooms.add(roomId);
         // DB에도 저장
@@ -1298,6 +1373,7 @@ app.prepare().then(async () => {
 
     // 방 잠금 해제
     socket.on('admin:unlockRoom', async ({ roomId }) => {
+      if (!requireAdmin()) return;
       try {
         lockedRooms.delete(roomId);
         // DB에도 저장

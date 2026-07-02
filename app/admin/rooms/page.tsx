@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import { motion } from "framer-motion";
@@ -83,12 +84,12 @@ export default function AdminRoomsPage() {
 
     socket.on('admin:playerKicked', (data: { success: boolean; message: string }) => {
       if (data.success) {
-        alert('플레이어를 추방했습니다.');
+        toast.warning('플레이어를 추방했습니다.');
         if (selectedRoom) {
           socket.emit('admin:getRoomPlayers', { roomId: selectedRoom.id });
         }
       } else {
-        alert(data.message || '추방에 실패했습니다.');
+        toast.error(data.message || '추방에 실패했습니다.');
       }
     });
 
@@ -100,7 +101,7 @@ export default function AdminRoomsPage() {
           r.id === data.roomId ? { ...r, status: 'LOCKED' } : r
         ));
       } else {
-        alert(data.error || '방 잠금에 실패했습니다.');
+        toast.error(data.error || '방 잠금에 실패했습니다.');
       }
     });
 
@@ -111,7 +112,7 @@ export default function AdminRoomsPage() {
           r.id === data.roomId ? { ...r, status: 'OPEN' } : r
         ));
       } else {
-        alert(data.error || '방 잠금 해제에 실패했습니다.');
+        toast.error(data.error || '방 잠금 해제에 실패했습니다.');
       }
     });
 
@@ -129,7 +130,7 @@ export default function AdminRoomsPage() {
 
   const toggleStatus = async (roomId: string, currentStatus: string) => {
     if (!socketRef.current) {
-      alert('소켓 연결이 필요합니다.');
+      toast.warning('소켓 연결이 필요합니다.');
       return;
     }
     
@@ -170,7 +171,7 @@ export default function AdminRoomsPage() {
     if (!selectedRoom) return;
     const maxP = parseInt(newMaxPlayers);
     if (isNaN(maxP) || maxP < 1 || maxP > 100) {
-      alert('최대 인원은 1~100 사이여야 합니다.');
+      toast.warning('최대 인원은 1~100 사이여야 합니다.');
       return;
     }
 
@@ -184,16 +185,16 @@ export default function AdminRoomsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert('최대 인원이 변경되었습니다.');
+        toast.success('최대 인원이 변경되었습니다.');
         setRooms(rooms.map(r => 
           r.id === selectedRoom.id ? { ...r, maxPlayers: maxP } : r
         ));
         setSelectedRoom({ ...selectedRoom, maxPlayers: maxP });
       } else {
-        alert(data.error || '변경에 실패했습니다.');
+        toast.error(data.error || '변경에 실패했습니다.');
       }
     } catch (error) {
-      alert('변경에 실패했습니다.');
+      toast.error('변경에 실패했습니다.');
     } finally {
       setUpdating(null);
     }

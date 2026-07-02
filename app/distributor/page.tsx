@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 import { formatMoney } from "@/lib/utils";
 
 interface ReferralUser {
@@ -54,7 +55,7 @@ export default function DistributorPage() {
       return;
     }
     if (user && !user.isDistributor) {
-      alert('총판 권한이 없습니다.');
+      toast.error('총판 권한이 없습니다.');
       router.push('/');
       return;
     }

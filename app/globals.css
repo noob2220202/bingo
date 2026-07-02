@@ -6,24 +6,24 @@
 
 @layer base {
   :root {
-    --background: 240 10% 4%;
+    --background: 232 47% 4%;
     --foreground: 0 0% 98%;
-    --card: 240 10% 6%;
+    --card: 232 40% 7%;
     --card-foreground: 0 0% 98%;
-    --popover: 240 10% 6%;
+    --popover: 232 40% 7%;
     --popover-foreground: 0 0% 98%;
     --primary: 187 100% 50%;
-    --primary-foreground: 240 10% 4%;
-    --secondary: 240 10% 12%;
+    --primary-foreground: 232 47% 4%;
+    --secondary: 232 30% 13%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 240 10% 12%;
-    --muted-foreground: 240 5% 55%;
+    --muted: 232 30% 13%;
+    --muted-foreground: 233 12% 60%;
     --accent: 324 100% 50%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
+    --border: 232 30% 16%;
+    --input: 232 30% 16%;
     --ring: 187 100% 50%;
     --radius: 0.75rem;
   }
@@ -33,136 +33,255 @@
   * {
     @apply border-border;
   }
-  
+
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
-    @apply bg-background text-foreground font-body;
+    @apply text-foreground font-body;
     font-feature-settings: "rlig" 1, "calt" 1;
-    background-color: #0a0a0f;
-    background-image: 
-      radial-gradient(ellipse at 20% 0%, rgba(0, 245, 255, 0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 80% 100%, rgba(255, 0, 170, 0.08) 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 50%, rgba(255, 215, 0, 0.03) 0%, transparent 70%);
+    background-color: #04050d;
     min-height: 100vh;
   }
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-display;
   }
+
+  /* 텍스트 선택 색상 */
+  ::selection {
+    background: rgba(0, 245, 255, 0.3);
+    color: #ffffff;
+  }
+
+  /* 키보드 포커스 접근성 - 마우스 클릭엔 표시 안 함 */
+  :focus-visible {
+    outline: 2px solid rgba(0, 245, 255, 0.6);
+    outline-offset: 2px;
+  }
+
+  /* 전역 스크롤바 (Firefox) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 245, 255, 0.3) transparent;
+  }
+
+  /* 전역 스크롤바 (WebKit) */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(0, 245, 255, 0.25);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0, 245, 255, 0.45);
+  }
+}
+
+/* ==========================================
+   전역 배경 이펙트 (layout.tsx의 .bg-fx)
+   오로라 오브 + 마스킹된 그리드 + 비네트
+   ========================================== */
+.bg-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0, 245, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 50% at 90% 110%, rgba(255, 0, 170, 0.07), transparent 60%),
+    #04050d;
+}
+
+.bg-fx-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 0%, transparent 75%);
+  mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 0%, transparent 75%);
+}
+
+.bg-fx-orb {
+  position: absolute;
+  width: 44rem;
+  height: 44rem;
+  border-radius: 9999px;
+  filter: blur(110px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.bg-fx-orb-cyan {
+  top: -14rem;
+  left: -10rem;
+  background: radial-gradient(circle, rgba(0, 245, 255, 0.16), transparent 65%);
+  animation: orb-drift-1 26s ease-in-out infinite;
+}
+.bg-fx-orb-magenta {
+  bottom: -16rem;
+  right: -12rem;
+  background: radial-gradient(circle, rgba(255, 0, 170, 0.14), transparent 65%);
+  animation: orb-drift-2 32s ease-in-out infinite;
+}
+.bg-fx-orb-gold {
+  top: 40%;
+  left: 55%;
+  width: 30rem;
+  height: 30rem;
+  background: radial-gradient(circle, rgba(255, 215, 0, 0.07), transparent 65%);
+  animation: orb-drift-3 38s ease-in-out infinite;
+}
+
+.bg-fx-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+}
+
+@keyframes orb-drift-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(6rem, 4rem) scale(1.15); }
+}
+@keyframes orb-drift-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-5rem, -6rem) scale(1.1); }
+}
+@keyframes orb-drift-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.4; }
+  50% { transform: translate(-4rem, 3rem) scale(1.25); opacity: 0.7; }
 }
 
 @layer components {
-  /* 글래스모피즘 카드 */
-  .glass-card {
-    @apply bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl;
-    box-shadow: 
-      0 8px 32px 0 rgba(0, 0, 0, 0.37),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  }
-
-  /* 네온 버튼 - 시안 */
-  .btn-neon-cyan {
-    @apply relative px-6 py-3 font-display font-semibold text-neon-cyan border-2 border-neon-cyan rounded-lg transition-all duration-300;
-    text-shadow: 0 0 10px rgba(0, 245, 255, 0.5);
-    box-shadow: 0 0 10px rgba(0, 245, 255, 0.3), inset 0 0 10px rgba(0, 245, 255, 0.1);
-  }
-  .btn-neon-cyan:hover {
-    @apply bg-neon-cyan text-game-dark;
-    box-shadow: 0 0 20px rgba(0, 245, 255, 0.6), 0 0 40px rgba(0, 245, 255, 0.4);
-  }
-
-  /* 네온 버튼 - 마젠타 */
-  .btn-neon-magenta {
-    @apply relative px-6 py-3 font-display font-semibold text-neon-magenta border-2 border-neon-magenta rounded-lg transition-all duration-300;
-    text-shadow: 0 0 10px rgba(255, 0, 170, 0.5);
-    box-shadow: 0 0 10px rgba(255, 0, 170, 0.3), inset 0 0 10px rgba(255, 0, 170, 0.1);
-  }
-  .btn-neon-magenta:hover {
-    @apply bg-neon-magenta text-white;
-    box-shadow: 0 0 20px rgba(255, 0, 170, 0.6), 0 0 40px rgba(255, 0, 170, 0.4);
-  }
-
-  /* 네온 버튼 - 골드 */
-  .btn-neon-gold {
-    @apply relative px-6 py-3 font-display font-semibold text-neon-gold border-2 border-neon-gold rounded-lg transition-all duration-300;
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
-    box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), inset 0 0 10px rgba(255, 215, 0, 0.1);
-  }
-  .btn-neon-gold:hover {
-    @apply bg-neon-gold text-game-dark;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6), 0 0 40px rgba(255, 215, 0, 0.4);
-  }
-
-  /* 네온 텍스트 */
-  .text-neon-glow-cyan {
-    color: #00f5ff;
-    text-shadow: 0 0 10px rgba(0, 245, 255, 0.8), 0 0 20px rgba(0, 245, 255, 0.6), 0 0 30px rgba(0, 245, 255, 0.4);
-  }
-  .text-neon-glow-magenta {
-    color: #ff00aa;
-    text-shadow: 0 0 10px rgba(255, 0, 170, 0.8), 0 0 20px rgba(255, 0, 170, 0.6), 0 0 30px rgba(255, 0, 170, 0.4);
-  }
-  .text-neon-glow-gold {
-    color: #ffd700;
-    text-shadow: 0 0 10px rgba(255, 215, 0, 0.8), 0 0 20px rgba(255, 215, 0, 0.6), 0 0 30px rgba(255, 215, 0, 0.4);
-  }
-
-  /* 빙고 볼 */
-  .bingo-ball {
-    @apply w-14 h-14 rounded-full flex items-center justify-center font-display font-bold text-xl;
-    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 50%, #d44848 100%);
-    box-shadow: 
-      0 4px 15px rgba(0, 0, 0, 0.3),
-      inset 0 2px 4px rgba(255, 255, 255, 0.4),
-      inset 0 -2px 4px rgba(0, 0, 0, 0.2);
-  }
-  .bingo-ball-cyan {
-    background: linear-gradient(135deg, #00f5ff 0%, #00d4e0 50%, #00b8c5 100%);
-    color: #0a0a0f;
-  }
-  .bingo-ball-magenta {
-    background: linear-gradient(135deg, #ff00aa 0%, #e0009a 50%, #c50085 100%);
-    color: white;
-  }
-  .bingo-ball-gold {
-    background: linear-gradient(135deg, #ffd700 0%, #f0c800 50%, #d4b000 100%);
-    color: #0a0a0f;
-  }
-
-  /* 빙고 칸 */
-  .bingo-cell {
-    @apply w-14 h-14 flex items-center justify-center font-display font-bold text-lg rounded-lg transition-all duration-300;
-    background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .bingo-cell-marked {
-    @apply bg-neon-cyan text-game-dark;
-    box-shadow: 0 0 15px rgba(0, 245, 255, 0.5);
-    border-color: #00f5ff;
-  }
-  .bingo-cell-line {
-    @apply bg-neon-gold text-game-dark;
-    box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
-    border-color: #ffd700;
-  }
-
-  /* 사이버 그리드 배경 */
+  /* 페이지 배경 - 전역 bg-fx가 담당하므로 투명 유지 (하위 호환) */
   .cyber-grid-bg {
-    background-image: 
-      linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
-    background-size: 50px 50px;
+    background: transparent;
   }
 
-  /* 인풋 스타일 */
-  .input-neon {
-    @apply w-full px-4 py-3 bg-white/5 border border-white/10 rounded-lg text-white placeholder-white/40 transition-all duration-300;
-  }
-  .input-neon:focus {
-    @apply outline-none border-neon-cyan;
-    box-shadow: 0 0 10px rgba(0, 245, 255, 0.3);
+  /* ==========================================
+     글래스 서피스
+     ========================================== */
+  .glass-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02) 55%);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 1rem;
+    box-shadow:
+      0 12px 40px -8px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
   }
 
-  /* 스크롤바 스타일 */
+  /* 카드 호버 리프트 + 글로우 */
+  .card-lift {
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 20px 50px -12px rgba(0, 0, 0, 0.6),
+      0 0 32px -6px rgba(0, 245, 255, 0.18),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  }
+
+  /* 호버 시 빛 스윕 */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .shine::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -80%;
+    width: 55%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+    pointer-events: none;
+  }
+  .shine:hover::after {
+    left: 130%;
+  }
+
+  /* ==========================================
+     타이포그래피
+     ========================================== */
+  .text-gradient {
+    background: linear-gradient(100deg, #00f5ff 0%, #7dd3fc 25%, #ff00aa 55%, #ffd700 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-animated {
+    background: linear-gradient(100deg, #00f5ff, #ff00aa, #ffd700, #00f5ff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gradient-x 6s ease infinite;
+  }
+  @keyframes gradient-x {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .heading-glow {
+    text-shadow:
+      0 0 24px rgba(0, 245, 255, 0.35),
+      0 0 80px rgba(255, 0, 170, 0.25);
+  }
+
+  /* ==========================================
+     칩 / 배지 보조
+     ========================================== */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-white/70 backdrop-blur-md;
+  }
+  .chip-gold {
+    @apply border-neon-gold/30 bg-neon-gold/10 text-neon-gold;
+    box-shadow: 0 0 18px -4px rgba(255, 215, 0, 0.4);
+  }
+  .chip-cyan {
+    @apply border-neon-cyan/30 bg-neon-cyan/10 text-neon-cyan;
+    box-shadow: 0 0 18px -4px rgba(0, 245, 255, 0.4);
+  }
+
+  /* 접속 상태 점 */
+  .live-dot {
+    position: relative;
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: #00ff88;
+    box-shadow: 0 0 8px rgba(0, 255, 136, 0.8);
+  }
+  .live-dot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 9999px;
+    border: 1px solid rgba(0, 255, 136, 0.5);
+    animation: live-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes live-ping {
+    0% { transform: scale(0.6); opacity: 1; }
+    80%, 100% { transform: scale(1.6); opacity: 0; }
+  }
+
+  /* ==========================================
+     스크롤 영역 (컴팩트)
+     ========================================== */
   .custom-scrollbar::-webkit-scrollbar {
     width: 6px;
   }
@@ -177,90 +296,57 @@
   .custom-scrollbar::-webkit-scrollbar-thumb:hover {
     background: rgba(0, 245, 255, 0.5);
   }
-
-  /* 게임 카드 호버 효과 */
-  .game-card-hover {
-    @apply transition-all duration-300;
-  }
-  .game-card-hover:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 40px rgba(0, 245, 255, 0.2);
-  }
-
-  /* 펄스 애니메이션 */
-  .pulse-ring {
-    @apply absolute inset-0 rounded-full;
-    animation: pulse-ring 2s cubic-bezier(0.455, 0.03, 0.515, 0.955) infinite;
-  }
-  @keyframes pulse-ring {
-    0% { transform: scale(0.8); opacity: 0.8; }
-    50% { transform: scale(1.2); opacity: 0; }
-    100% { transform: scale(0.8); opacity: 0; }
-  }
-
-  /* 승리 컨페티 */
-  .confetti-piece {
-    position: fixed;
-    width: 10px;
-    height: 10px;
-    top: -10px;
-    animation: confetti 3s ease-out forwards;
-  }
 }
 
-/* 숫자 추첨 애니메이션 */
-@keyframes ball-drop {
-  0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
-  50% { transform: translateY(0) rotate(180deg); opacity: 1; }
-  70% { transform: translateY(-20px) rotate(270deg); }
-  100% { transform: translateY(0) rotate(360deg); }
-}
-
-.ball-drop {
-  animation: ball-drop 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-
-/* 타이머 카운트다운 */
-@keyframes countdown-pulse {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.1); }
-}
-
-.countdown-critical {
-  animation: countdown-pulse 0.5s ease-in-out infinite;
-  color: #ff3355;
-  text-shadow: 0 0 20px rgba(255, 51, 85, 0.8);
-}
-
-/* 로딩 스피너 */
+/* ==========================================
+   로딩
+   ========================================== */
 .spinner {
-  width: 40px;
-  height: 40px;
-  border: 3px solid rgba(0, 245, 255, 0.1);
-  border-top-color: #00f5ff;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  border: 3px solid rgba(0, 245, 255, 0.12);
+  border-top-color: #00f5ff;
+  animation: spin 0.9s linear infinite;
+  box-shadow: 0 0 24px -6px rgba(0, 245, 255, 0.5);
 }
 
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-/* 그라데이션 보더 */
-.gradient-border {
+/* 스켈레톤 로딩 (shimmer) */
+.skeleton {
   position: relative;
-  background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(255, 0, 170, 0.1));
-  border-radius: 1rem;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 0.5rem;
 }
-.gradient-border::before {
+.skeleton::after {
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 1rem;
-  padding: 1px;
-  background: linear-gradient(135deg, #00f5ff, #ff00aa);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* 모션 최소화 선호 사용자 배려 - 접근성 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

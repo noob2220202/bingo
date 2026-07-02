@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { io, Socket } from "socket.io-client";
@@ -195,11 +196,11 @@ export default function AdminDashboard() {
         await Promise.all([loadStats(), loadPendingRequests(), loadRecentActivities()]);
       } else {
         const data = await response.json();
-        alert(data.error || '처리에 실패했습니다.');
+        toast.error(data.error || '처리에 실패했습니다.');
       }
     } catch (error) {
       console.error('Failed to process request:', error);
-      alert('처리 중 오류가 발생했습니다.');
+      toast.error('처리 중 오류가 발생했습니다.');
     }
   };
 

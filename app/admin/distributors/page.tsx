@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState } from "react";
 import { 
@@ -156,7 +157,7 @@ export default function AdminDistributorsPage() {
   // 총판 등록
   const handleAddDistributor = async () => {
     if (!newUserId.trim()) {
-      alert('회원 ID를 입력해주세요.');
+      toast.warning('회원 ID를 입력해주세요.');
       return;
     }
 
@@ -173,17 +174,17 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert(`총판 등록 완료!\n총판 코드: ${data.distributorCode}\n요율: ${data.commissionRate}%`);
+        toast.success(`총판 등록 완료!\n총판 코드: ${data.distributorCode}\n요율: ${data.commissionRate}%`);
         setShowAddModal(false);
         setNewUserId('');
         setNewCommissionRate(5);
         loadDistributors();
         loadAllDistributors();
       } else {
-        alert(data.error || '총판 등록에 실패했습니다.');
+        toast.error(data.error || '총판 등록에 실패했습니다.');
       }
     } catch (error) {
-      alert('총판 등록에 실패했습니다.');
+      toast.error('총판 등록에 실패했습니다.');
     }
   };
 
@@ -200,10 +201,10 @@ export default function AdminDistributorsPage() {
         loadDistributors();
         loadAllDistributors();
       } else {
-        alert(data.error || '총판 해제에 실패했습니다.');
+        toast.error(data.error || '총판 해제에 실패했습니다.');
       }
     } catch (error) {
-      alert('총판 해제에 실패했습니다.');
+      toast.error('총판 해제에 실패했습니다.');
     }
   };
 
@@ -224,14 +225,14 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert('요율이 수정되었습니다.');
+        toast.success('요율이 수정되었습니다.');
         setShowEditModal(false);
         loadDistributors();
       } else {
-        alert(data.error || '요율 수정에 실패했습니다.');
+        toast.error(data.error || '요율 수정에 실패했습니다.');
       }
     } catch (error) {
-      alert('요율 수정에 실패했습니다.');
+      toast.error('요율 수정에 실패했습니다.');
     }
   };
 
@@ -252,15 +253,15 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert('총판 코드가 변경되었습니다.');
+        toast.success('총판 코드가 변경되었습니다.');
         setShowEditModal(false);
         loadDistributors();
         loadAllDistributors();
       } else {
-        alert(data.error || '코드 변경에 실패했습니다.');
+        toast.error(data.error || '코드 변경에 실패했습니다.');
       }
     } catch (error) {
-      alert('코드 변경에 실패했습니다.');
+      toast.error('코드 변경에 실패했습니다.');
     }
   };
 
@@ -296,14 +297,14 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert(data.message);
+        toast.warning(data.message);
         setShowSettlementModal(false);
         loadDistributors();
       } else {
-        alert(data.error || '정산에 실패했습니다.');
+        toast.error(data.error || '정산에 실패했습니다.');
       }
     } catch (error) {
-      alert('정산에 실패했습니다.');
+      toast.error('정산에 실패했습니다.');
     }
   };
 
@@ -324,7 +325,7 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert('회원이 이동되었습니다.');
+        toast.success('회원이 이동되었습니다.');
         setShowTransferModal(false);
         setTransferToId('');
         if (selectedDistributor) {
@@ -332,10 +333,10 @@ export default function AdminDistributorsPage() {
         }
         loadDistributors();
       } else {
-        alert(data.error || '회원 이동에 실패했습니다.');
+        toast.error(data.error || '회원 이동에 실패했습니다.');
       }
     } catch (error) {
-      alert('회원 이동에 실패했습니다.');
+      toast.error('회원 이동에 실패했습니다.');
     }
   };
 
@@ -358,10 +359,10 @@ export default function AdminDistributorsPage() {
           loadReferrals(selectedDistributor.id);
         }
       } else {
-        alert(data.error || '상태 변경에 실패했습니다.');
+        toast.error(data.error || '상태 변경에 실패했습니다.');
       }
     } catch (error) {
-      alert('상태 변경에 실패했습니다.');
+      toast.error('상태 변경에 실패했습니다.');
     }
   };
 
@@ -383,7 +384,7 @@ export default function AdminDistributorsPage() {
 
       const data = await response.json();
       if (data.success) {
-        alert('잔액이 조정되었습니다.');
+        toast.success('잔액이 조정되었습니다.');
         setShowBalanceModal(false);
         setBalanceAmount(0);
         setBalanceReason('');
@@ -391,10 +392,10 @@ export default function AdminDistributorsPage() {
           loadReferrals(selectedDistributor.id);
         }
       } else {
-        alert(data.error || '잔액 조정에 실패했습니다.');
+        toast.error(data.error || '잔액 조정에 실패했습니다.');
       }
     } catch (error) {
-      alert('잔액 조정에 실패했습니다.');
+      toast.error('잔액 조정에 실패했습니다.');
     }
   };
 

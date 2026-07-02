@@ -146,16 +146,21 @@ export function Navbar() {
   const isDistributor = user?.isDistributor || user?.role === 'DISTRIBUTOR';
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/10 bg-game-dark/80 backdrop-blur-xl">
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-white/[0.07] bg-[#04050d]/70 backdrop-blur-2xl shadow-[0_8px_32px_-12px_rgba(0,0,0,0.8)]">
+      {/* 하단 그라데이션 라인 */}
+      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-neon-cyan/40 to-transparent" />
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* 로고 */}
-          <Link href="/" className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta flex items-center justify-center">
-              <span className="text-xl font-bold text-game-dark">B</span>
+          <Link href="/" className="group flex items-center gap-2.5">
+            <div className="relative">
+              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta blur-md opacity-50 group-hover:opacity-90 transition-opacity" />
+              <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta flex items-center justify-center shadow-inner">
+                <span className="text-xl font-display font-black text-game-dark">B</span>
+              </div>
             </div>
-            <span className="text-xl font-display font-bold text-white hidden sm:block">
-              BINGO<span className="text-neon-cyan">BLITZ</span>
+            <span className="text-xl font-display font-bold text-white hidden sm:block tracking-wide">
+              BINGO<span className="text-gradient-animated">BLITZ</span>
             </span>
           </Link>
 
@@ -168,10 +173,10 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-300 ${
+                  className={`relative flex items-center gap-2 px-4 py-2 rounded-full transition-all duration-300 ${
                     isActive
-                      ? 'bg-neon-cyan/20 text-neon-cyan'
-                      : 'text-white/70 hover:text-white hover:bg-white/10'
+                      ? 'bg-neon-cyan/15 text-neon-cyan shadow-[0_0_20px_-6px_rgba(0,245,255,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] border border-neon-cyan/30'
+                      : 'text-white/60 hover:text-white hover:bg-white/[0.07] border border-transparent'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
@@ -208,9 +213,9 @@ export function Navbar() {
             {isLoggedIn && user ? (
               <>
                 {/* 잔액 표시 */}
-                <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg bg-white/5 border border-white/10">
+                <div className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full bg-neon-gold/[0.08] border border-neon-gold/25 shadow-[0_0_20px_-8px_rgba(255,215,0,0.5)]">
                   <Wallet className="w-4 h-4 text-neon-gold" />
-                  <span className="font-display font-bold text-neon-gold">
+                  <span className="font-display font-bold text-neon-gold tracking-wide">
                     {formatMoney(user.balance)}
                   </span>
                 </div>
@@ -233,7 +238,7 @@ export function Navbar() {
                   
                   {/* 알림 드롭다운 */}
                   {showNotifications && (
-                    <div className="absolute right-0 top-12 w-80 bg-game-dark/95 backdrop-blur-xl border border-white/10 rounded-xl shadow-2xl z-50 overflow-hidden">
+                    <div className="absolute right-0 top-12 w-80 glass-card rounded-xl shadow-2xl z-50 overflow-hidden">
                       <div className="p-3 border-b border-white/10 flex items-center justify-between">
                         <h3 className="font-bold text-white">알림</h3>
                         {unreadCount > 0 && (
