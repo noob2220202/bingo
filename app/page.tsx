@@ -25,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useUserStore } from "@/store/userStore";
 import { formatMoney, formatNumber, formatTime, cn } from "@/lib/utils";
 import { LottoBall } from "@/components/game/lotto-ball";
@@ -70,6 +71,7 @@ export default function HomePage() {
   });
   const [timeLeft, setTimeLeft] = useState(60);
   const [stats, setStats] = useState<Stats>({ totalGames: 0, totalPrize: 0, onlineUsers: 0, jackpots: 0 });
+  const [statsLoaded, setStatsLoaded] = useState(false);
   const [recentWinners, setRecentWinners] = useState<Winner[]>([]);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
 
@@ -122,6 +124,7 @@ export default function HomePage() {
 
     socket.on('stats:update', (data: Stats) => {
       setStats(data);
+      setStatsLoaded(true);
     });
 
     socket.on('winners:update', (data: Winner[]) => {
@@ -245,10 +248,10 @@ export default function HomePage() {
           <div className="container mx-auto px-4">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {[
-                { label: '진행된 게임', value: formatNumber(stats.totalGames || 1234), icon: Gamepad2, color: 'cyan' },
-                { label: '누적 상금', value: formatMoney(stats.totalPrize || 125000000), icon: Trophy, color: 'gold' },
-                { label: '현재 접속자', value: formatNumber(stats.onlineUsers || 89), icon: Users, color: 'green' },
-                { label: '잭팟 횟수', value: formatNumber(stats.jackpots || 45), icon: Star, color: 'magenta' },
+                { label: '진행된 게임', value: formatNumber(stats.totalGames), icon: Gamepad2, color: 'cyan' },
+                { label: '누적 상금', value: formatMoney(stats.totalPrize), icon: Trophy, color: 'gold' },
+                { label: '현재 접속자', value: formatNumber(stats.onlineUsers), icon: Users, color: 'green' },
+                { label: '잭팟 횟수', value: formatNumber(stats.jackpots), icon: Star, color: 'magenta' },
               ].map((stat, i) => (
                 <motion.div
                   key={stat.label}
@@ -258,8 +261,12 @@ export default function HomePage() {
                   className="text-center"
                 >
                   <stat.icon className={cn("w-8 h-8 mx-auto mb-2", `text-neon-${stat.color}`)} />
-                  <p className={cn("text-3xl font-display font-black", `text-neon-${stat.color}`)}>{stat.value}</p>
-                  <p className="text-white/50 text-sm">{stat.label}</p>
+                  {statsLoaded ? (
+                    <p className={cn("text-3xl font-display font-black", `text-neon-${stat.color}`)}>{stat.value}</p>
+                  ) : (
+                    <Skeleton className="h-9 w-24 mx-auto my-0.5" />
+                  )}
+                  <p className="text-white/60 text-sm mt-1">{stat.label}</p>
                 </motion.div>
               ))}
             </div>
@@ -749,7 +756,7 @@ export default function HomePage() {
                 <CardContent>
                   <div className="h-32 overflow-y-auto mb-3 space-y-1 custom-scrollbar">
                     {chatMessages
-                      .filter(m => m.language === activeTab || activeTab === 'ko')
+                      .filter(m => m.language === activeTab)
                       .slice(-20)
                       .map((msg) => (
                         <div key={msg.id} className="text-sm">

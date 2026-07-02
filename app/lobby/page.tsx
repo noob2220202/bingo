@@ -10,7 +10,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useUserStore } from "@/store/userStore";
-import { formatMoney, formatTime, cn } from "@/lib/utils";
+import { toast } from "@/store/toastStore";
+import { formatMoney, formatTime, cn, getRoomTheme } from "@/lib/utils";
 import type { GamePhase } from "@/types/types";
 
 // 방 정의 (고정) - 한화
@@ -206,7 +207,7 @@ export default function LobbyPage() {
 
     // 잠금 체크
     if (roomStatuses[room.id] === 'LOCKED') {
-      alert('현재 이 방은 입장이 제한되어 있습니다.');
+      toast.warning('현재 이 방은 입장이 제한되어 있습니다.');
       return;
     }
 
@@ -214,7 +215,7 @@ export default function LobbyPage() {
 
     // 만석 체크
     if (currentPlayers >= room.maxPlayers) {
-      alert('방이 가득 찼습니다.');
+      toast.warning('방이 가득 찼습니다.');
       return;
     }
 
@@ -237,21 +238,11 @@ export default function LobbyPage() {
     filter === 'all' || room.type === filter
   );
 
-  // 방 색상
-  const getRoomColor = (type: string) => {
-    switch (type) {
-      case 'ROOM_10000': return 'green';
-      case 'ROOM_20000': return 'cyan';
-      case 'ROOM_50000': return 'magenta';
-      case 'ROOM_100000': return 'gold';
-      default: return 'gray';
-    }
-  };
-
   if (!user) {
     return (
-      <div className="min-h-screen cyber-grid-bg flex items-center justify-center">
-        <div className="text-white text-xl">로딩 중...</div>
+      <div className="min-h-screen cyber-grid-bg flex flex-col items-center justify-center gap-4">
+        <div className="spinner" />
+        <div className="text-white/60 text-sm">게임 로비를 불러오는 중...</div>
       </div>
     );
   }
@@ -336,7 +327,8 @@ export default function LobbyPage() {
             const bettingCount = bettingInfo?.bettingCount || 0;
             const isFull = currentPlayers >= room.maxPlayers;
             const isLocked = roomStatuses[room.id] === 'LOCKED';
-            const color = getRoomColor(room.type);
+            const theme = getRoomTheme(room.type);
+            const color = theme.key;
             // 당첨금 = 베팅자 수 × 방금액 × 0.8 (실시간)
             const prizePool = Math.floor(bettingCount * room.betAmount * 0.8);
 
@@ -350,15 +342,12 @@ export default function LobbyPage() {
                 <Card 
                   className={cn(
                     "relative overflow-hidden cursor-pointer transition-all hover:scale-[1.02] bg-black/40",
-                    color === 'green' && 'border-green-500/30 hover:border-green-500/60',
-                    color === 'cyan' && 'border-cyan-500/30 hover:border-cyan-500/60',
-                    color === 'magenta' && 'border-pink-500/30 hover:border-pink-500/60',
-                    color === 'gold' && 'border-yellow-500/30 hover:border-yellow-500/60',
+                    theme.border, theme.borderHover,
                     (isFull || isLocked) && 'opacity-60'
                   )}
                   onClick={() => {
                     if (isLocked) {
-                      alert('잠긴 방입니다.');
+                      toast.warning('잠긴 방입니다.');
                       return;
                     }
                     handleJoinRoom(room);
@@ -377,13 +366,7 @@ export default function LobbyPage() {
                   <CardContent className="p-4">
                     {/* 상단 */}
                     <div className="flex items-start justify-between mb-4">
-                      <h3 className={cn(
-                        "text-xl font-bold",
-                        color === 'green' && 'text-green-400',
-                        color === 'cyan' && 'text-cyan-400',
-                        color === 'magenta' && 'text-pink-400',
-                        color === 'gold' && 'text-yellow-400'
-                      )}>
+                      <h3 className={cn("text-xl font-bold", theme.text)}>
                         {room.name}
                       </h3>
                       <Badge className={cn(
@@ -411,14 +394,8 @@ export default function LobbyPage() {
                       </div>
                       {/* 참가자 바 */}
                       <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
-                        <div 
-                          className={cn(
-                            "h-full transition-all",
-                            color === 'green' && 'bg-green-500',
-                            color === 'cyan' && 'bg-cyan-500',
-                            color === 'magenta' && 'bg-pink-500',
-                            color === 'gold' && 'bg-yellow-500'
-                          )}
+                        <div
+                          className={cn("h-full transition-all", theme.bg)}
                           style={{ width: `${(currentPlayers / room.maxPlayers) * 100}%` }}
                         />
                       </div>
@@ -426,13 +403,7 @@ export default function LobbyPage() {
                         <span className="flex items-center gap-1">
                           <Trophy className="w-4 h-4" />예상 상금
                         </span>
-                        <span className={cn(
-                          "font-bold",
-                          color === 'green' && 'text-green-400',
-                          color === 'cyan' && 'text-cyan-400',
-                          color === 'magenta' && 'text-pink-400',
-                          color === 'gold' && 'text-yellow-400'
-                        )}>
+                        <span className={cn("font-bold", theme.text)}>
                           {formatMoney(prizePool)}
                         </span>
                       </div>
@@ -450,7 +421,7 @@ export default function LobbyPage() {
                         onClick={(e) => {
                           e.stopPropagation();
                           if (isLocked) {
-                            alert('잠긴 방입니다.');
+                            toast.warning('잠긴 방입니다.');
                             return;
                           }
                           handleJoinRoom(room);

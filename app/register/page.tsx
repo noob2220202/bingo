@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -102,7 +103,7 @@ export default function RegisterPage() {
     });
 
     if (result.success) {
-      alert("회원가입이 완료되었습니다!");
+      toast.success("회원가입이 완료되었습니다! 로그인해 주세요.");
       router.push("/login");
     } else {
       setError(result.error || "회원가입에 실패했습니다.");

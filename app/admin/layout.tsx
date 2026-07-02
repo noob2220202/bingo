@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 
 const adminMenus = [
   { href: '/admin', label: '대시보드', icon: LayoutDashboard },
@@ -49,7 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       return;
     }
     if (user?.role !== 'ADMIN') {
-      alert('관리자 권한이 필요합니다.');
+      toast.error('관리자 권한이 필요합니다.');
       router.push('/');
     }
   }, [isLoggedIn, user]);

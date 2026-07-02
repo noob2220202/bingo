@@ -9,8 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 import { formatMoney, generateBingoCard, checkBingoLines, cn, formatTime } from "@/lib/utils";
 import dynamic from 'next/dynamic';
 import type { GamePhase, ChatMessage, RoomPlayer, BingoCard, Winner } from "@/types/types";
@@ -75,6 +76,7 @@ export default function GameRoomPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [showCardModal, setShowCardModal] = useState(false);
   const [showWinnerEffect, setShowWinnerEffect] = useState(false);
+  const [showLeaveDialog, setShowLeaveDialog] = useState(false);
   const [winners, setWinners] = useState<Winner[]>([]);
 
   // 방 정보
@@ -205,7 +207,7 @@ export default function GameRoomPage() {
       console.log('[Socket] Room joined:', data);
       // 에러가 있을 때만 실패 처리
       if (data.error) {
-        alert(data.error);
+        toast.error(data.error);
         router.push('/lobby');
         return;
       }
@@ -304,7 +306,7 @@ export default function GameRoomPage() {
     // 추방 이벤트
     socket.on('room:kicked', (data) => {
       console.log('[Socket] Kicked from room:', data);
-      alert(data.message || '관리자에 의해 추방되었습니다.');
+      toast.warning(data.message || '관리자에 의해 추방되었습니다.');
       router.push('/lobby');
     });
 
@@ -369,7 +371,7 @@ export default function GameRoomPage() {
     // 배팅 실패
     socket.on('bet:failed', (data: { error: string }) => {
       console.log('[Socket] Bet failed:', data);
-      alert(data.error || '배팅에 실패했습니다.');
+      toast.error(data.error || '배팅에 실패했습니다.');
     });
 
     // 빙고 줄 완성
@@ -591,7 +593,7 @@ export default function GameRoomPage() {
     
     // 5초 전에는 카드 확정 불가
     if (timeLeft <= 5) {
-      alert('배팅 시간이 종료되었습니다. (5초 전 마감)');
+      toast.warning('배팅 시간이 종료되었습니다. (5초 전 마감)');
       return;
     }
 
@@ -631,10 +633,11 @@ export default function GameRoomPage() {
     });
   }, []);
 
-  // 방 나가기
+  // 방 나가기 (추첨 중이면 확인 다이얼로그)
   const handleLeave = useCallback(() => {
     if (gameState.phase === 'DRAW') {
-      if (!confirm('게임 중입니다. 나가시겠습니까? (배팅금 환불 불가)')) return;
+      setShowLeaveDialog(true);
+      return;
     }
     router.push('/lobby');
   }, [gameState.phase, router]);
@@ -1070,6 +1073,26 @@ export default function GameRoomPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* 나가기 확인 다이얼로그 */}
+      <Dialog open={showLeaveDialog} onOpenChange={setShowLeaveDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>게임 중 나가기</DialogTitle>
+            <DialogDescription>
+              추첨이 진행 중입니다. 지금 나가면 배팅금은 환불되지 않습니다. 정말 나가시겠습니까?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2 mt-4">
+            <Button variant="outline" className="flex-1 border-white/20 text-white hover:bg-white/10" onClick={() => setShowLeaveDialog(false)}>
+              계속하기
+            </Button>
+            <Button variant="destructive" className="flex-1" onClick={() => { setShowLeaveDialog(false); router.push('/lobby'); }}>
+              나가기
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

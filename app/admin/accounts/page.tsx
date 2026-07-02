@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState } from "react";
 import { Plus, Edit, Trash2, Save, X, Building } from "lucide-react";
@@ -66,7 +67,7 @@ export default function AdminAccountsPage() {
 
   const handleSave = async () => {
     if (!formData.bank_name || !formData.account_number || !formData.account_holder) {
-      alert('모든 필드를 입력해주세요.');
+      toast.warning('모든 필드를 입력해주세요.');
       return;
     }
 
@@ -82,10 +83,10 @@ export default function AdminAccountsPage() {
         setShowModal(false);
         loadAccounts();
       } else {
-        alert(data.error || '저장에 실패했습니다.');
+        toast.error(data.error || '저장에 실패했습니다.');
       }
     } catch (error) {
-      alert('저장에 실패했습니다.');
+      toast.error('저장에 실패했습니다.');
     }
   };
 
@@ -100,10 +101,10 @@ export default function AdminAccountsPage() {
       if (data.success) {
         loadAccounts();
       } else {
-        alert(data.error || '삭제에 실패했습니다.');
+        toast.error(data.error || '삭제에 실패했습니다.');
       }
     } catch (error) {
-      alert('삭제에 실패했습니다.');
+      toast.error('삭제에 실패했습니다.');
     }
   };
 

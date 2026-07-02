@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
+import { Toaster } from "@/components/ui/toaster";
 
 export const metadata: Metadata = {
   title: "BINGO BLITZ - 온라인 빙고 게임",
@@ -22,6 +23,7 @@ export default function RootLayout({
         <main className="pt-16">
           {children}
         </main>
+        <Toaster />
       </body>
     </html>
   );

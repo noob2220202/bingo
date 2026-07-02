@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 import { formatMoney } from "@/lib/utils";
 
 interface AdminAccount {
@@ -58,7 +59,7 @@ export default function ChargePage() {
   const handleCharge = async () => {
     const chargeAmount = parseInt(amount);
     if (!chargeAmount || chargeAmount < 10000) {
-      alert('최소 충전 금액은 10,000원입니다.');
+      toast.warning('최소 충전 금액은 10,000원입니다.');
       return;
     }
 
@@ -72,13 +73,13 @@ export default function ChargePage() {
       const data = await response.json();
       
       if (data.success) {
-        alert('충전 신청이 완료되었습니다. 관리자 승인 후 반영됩니다.');
+        toast.success('충전 신청이 완료되었습니다. 관리자 승인 후 반영됩니다.', { duration: 5000 });
         setAmount('');
       } else {
-        alert(data.error || '충전 신청에 실패했습니다.');
+        toast.error(data.error || '충전 신청에 실패했습니다.');
       }
     } catch (error) {
-      alert('충전 신청에 실패했습니다.');
+      toast.error('충전 신청에 실패했습니다.');
     } finally {
       setLoading(false);
     }

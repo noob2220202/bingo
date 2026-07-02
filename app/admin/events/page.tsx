@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
@@ -84,7 +85,7 @@ export default function AdminEventsPage() {
 
   const handleSave = async () => {
     if (!formData.title || !formData.content) {
-      alert('제목과 내용을 입력해주세요.');
+      toast.warning('제목과 내용을 입력해주세요.');
       return;
     }
 
@@ -105,10 +106,10 @@ export default function AdminEventsPage() {
         setShowModal(false);
         loadEvents();
       } else {
-        alert(data.error || '저장에 실패했습니다.');
+        toast.error(data.error || '저장에 실패했습니다.');
       }
     } catch (error) {
-      alert('저장에 실패했습니다.');
+      toast.error('저장에 실패했습니다.');
     }
   };
 
@@ -123,10 +124,10 @@ export default function AdminEventsPage() {
       if (data.success) {
         loadEvents();
       } else {
-        alert(data.error || '삭제에 실패했습니다.');
+        toast.error(data.error || '삭제에 실패했습니다.');
       }
     } catch (error) {
-      alert('삭제에 실패했습니다.');
+      toast.error('삭제에 실패했습니다.');
     }
   };
 
@@ -150,7 +151,7 @@ export default function AdminEventsPage() {
         loadEvents();
       }
     } catch (error) {
-      alert('상태 변경에 실패했습니다.');
+      toast.error('상태 변경에 실패했습니다.');
     }
   };
 

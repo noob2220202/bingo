@@ -1,4 +1,5 @@
 "use client";
+import { toast } from "@/store/toastStore";
 
 import { useEffect, useState, useCallback } from "react";
 import { Bell, Plus, Edit, Trash2, Users, User, Megaphone, Gift, AlertCircle, ExternalLink, RefreshCw, Loader2 } from "lucide-react";
@@ -78,12 +79,12 @@ export default function AdminNotificationsPage() {
 
   const handleSubmit = async () => {
     if (!form.title || !form.message) {
-      alert('제목과 내용을 입력해주세요.');
+      toast.warning('제목과 내용을 입력해주세요.');
       return;
     }
 
     if (form.targetType === 'USER' && !form.targetUserId) {
-      alert('대상 사용자 ID를 입력해주세요.');
+      toast.warning('대상 사용자 ID를 입력해주세요.');
       return;
     }
 
@@ -105,13 +106,13 @@ export default function AdminNotificationsPage() {
         setShowModal(false);
         resetForm();
         loadNotifications();
-        alert(editingNotification ? '알림이 수정되었습니다.' : '알림이 생성되었습니다.');
+        toast.success(editingNotification ? '알림이 수정되었습니다.' : '알림이 생성되었습니다.');
       } else {
-        alert(data.error || '처리에 실패했습니다.');
+        toast.error(data.error || '처리에 실패했습니다.');
       }
     } catch (error) {
       console.error('Submit error:', error);
-      alert('처리 중 오류가 발생했습니다.');
+      toast.error('처리 중 오류가 발생했습니다.');
     }
   };
 
@@ -127,11 +128,11 @@ export default function AdminNotificationsPage() {
       if (data.success) {
         loadNotifications();
       } else {
-        alert(data.error || '삭제에 실패했습니다.');
+        toast.error(data.error || '삭제에 실패했습니다.');
       }
     } catch (error) {
       console.error('Delete error:', error);
-      alert('삭제 중 오류가 발생했습니다.');
+      toast.error('삭제 중 오류가 발생했습니다.');
     }
   };
 

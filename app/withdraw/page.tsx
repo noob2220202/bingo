@@ -9,6 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { useUserStore } from "@/store/userStore";
+import { toast } from "@/store/toastStore";
 import { formatMoney } from "@/lib/utils";
 
 export default function WithdrawPage() {
@@ -30,17 +31,17 @@ export default function WithdrawPage() {
   const handleWithdraw = async () => {
     const withdrawAmount = parseInt(amount);
     if (!withdrawAmount || withdrawAmount < 10000) {
-      alert('최소 환전 금액은 10,000원입니다.');
+      toast.warning('최소 환전 금액은 10,000원입니다.');
       return;
     }
 
     if (withdrawAmount > (user?.balance || 0)) {
-      alert('잔액이 부족합니다.');
+      toast.warning('잔액이 부족합니다.');
       return;
     }
 
     if (!user?.bankName || !user?.accountNumber) {
-      alert('계좌 정보가 등록되지 않았습니다. 관리자에게 문의하세요.');
+      toast.warning('계좌 정보가 등록되지 않았습니다. 관리자에게 문의하세요.');
       return;
     }
 
@@ -54,14 +55,14 @@ export default function WithdrawPage() {
       const data = await response.json();
       
       if (data.success) {
-        alert('환전 신청이 완료되었습니다. 관리자 승인 후 입금됩니다.');
+        toast.success('환전 신청이 완료되었습니다. 관리자 승인 후 입금됩니다.', { duration: 5000 });
         setAmount('');
         fetchUser(); // 잔액 갱신
       } else {
-        alert(data.error || '환전 신청에 실패했습니다.');
+        toast.error(data.error || '환전 신청에 실패했습니다.');
       }
     } catch (error) {
-      alert('환전 신청에 실패했습니다.');
+      toast.error('환전 신청에 실패했습니다.');
     } finally {
       setLoading(false);
     }
