@@ -19,7 +19,7 @@ import type { GamePhase, ChatMessage, RoomPlayer, BingoCard, Winner } from "@/ty
 // 2D 컴포넌트 동적 로딩 (SSR 비활성화)
 const LottoMachine2D = dynamic(
   () => import('@/components/game/lotto-machine-2d').then(mod => mod.default),
-  { ssr: false, loading: () => <div className="w-full h-[400px] bg-black/40 rounded-2xl animate-pulse flex items-center justify-center text-white/40">로딩 중...</div> }
+  { ssr: false, loading: () => <div className="skeleton w-full h-[400px] rounded-2xl flex items-center justify-center text-white/40">로딩 중...</div> }
 );
 
 const MiniBall2D = dynamic(
@@ -31,8 +31,9 @@ export default function GameRoomPage() {
   const params = useParams();
   const router = useRouter();
   const roomId = params.id as string;
-  const { user, isLoggedIn } = useUserStore();
-  
+  const { user, isLoggedIn, fetchUser } = useUserStore();
+  const [authChecked, setAuthChecked] = useState(false);
+
   // 소켓 ref
   const socketRef = useRef<Socket | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -96,12 +97,16 @@ export default function GameRoomPage() {
                 roomInfo.type === 'ROOM_20000' ? 'cyan' : 
                 roomInfo.type === 'ROOM_50000' ? 'magenta' : 'gold';
 
-  // 로그인 체크
+  // 로그인 체크: 서버 인증 확인이 끝난 뒤에만 리다이렉트 (새로고침 시 오탐 방지)
   useEffect(() => {
-    if (!isLoggedIn) {
+    fetchUser().finally(() => setAuthChecked(true));
+  }, [fetchUser]);
+
+  useEffect(() => {
+    if (authChecked && !isLoggedIn) {
       router.push('/login');
     }
-  }, [isLoggedIn, router]);
+  }, [authChecked, isLoggedIn, router]);
 
   // 소켓 연결
   useEffect(() => {
@@ -654,9 +659,9 @@ export default function GameRoomPage() {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900">
+    <div className="min-h-screen">
       {/* 상단 바 */}
-      <div className="border-b border-white/10 bg-black/50 backdrop-blur-xl sticky top-0 z-40">
+      <div className="border-b border-white/[0.07] bg-[#04050d]/70 backdrop-blur-2xl sticky top-0 z-40">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -747,7 +752,7 @@ export default function GameRoomPage() {
           {/* 왼쪽: 게임 영역 */}
           <div className="lg:col-span-2 space-y-6">
             {/* 추첨 머신 */}
-            <Card className="bg-black/40 border-white/10 overflow-hidden">
+            <Card className="overflow-hidden">
               <CardContent className="p-6">
                 <LottoMachine2D
                   drawnNumbers={gameState.drawnNumbers}
@@ -761,7 +766,7 @@ export default function GameRoomPage() {
             </Card>
 
             {/* 빙고 카드 */}
-            <Card className="bg-black/40 border-white/10">
+            <Card>
               <CardHeader>
                 <CardTitle className="flex items-center justify-between text-white">
                   <span>내 빙고판</span>
@@ -920,7 +925,7 @@ export default function GameRoomPage() {
           {/* 오른쪽: 사이드바 */}
           <div className="space-y-6">
             {/* 참가자 목록 */}
-            <Card className="bg-black/40 border-white/10">
+            <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2 text-white">
                   <Users className="w-5 h-5" />참가자 ({players.length})
@@ -960,7 +965,7 @@ export default function GameRoomPage() {
             </Card>
 
             {/* 채팅 */}
-            <Card className="bg-black/40 border-white/10">
+            <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-lg flex items-center gap-2 text-white">
                   <MessageCircle className="w-5 h-5" />채팅
@@ -1010,15 +1015,20 @@ export default function GameRoomPage() {
 
             {/* 상금 풀 */}
             <Card className={cn(
-              "border-2 bg-black/40",
-              color === 'cyan' ? 'border-cyan-500/50' : 
-              color === 'magenta' ? 'border-pink-500/50' : 'border-yellow-500/50'
+              "shine relative overflow-hidden",
+              color === 'green' ? 'border-green-500/40 shadow-[0_0_32px_-10px_rgba(34,197,94,0.4)]' :
+              color === 'cyan' ? 'border-cyan-500/40 shadow-[0_0_32px_-10px_rgba(6,182,212,0.4)]' :
+              color === 'magenta' ? 'border-pink-500/40 shadow-[0_0_32px_-10px_rgba(236,72,153,0.4)]' :
+              'border-yellow-500/40 shadow-[0_0_32px_-10px_rgba(234,179,8,0.4)]'
             )}>
-              <CardContent className="p-4 text-center">
-                <p className="text-sm text-white/40 mb-1">현재 상금 풀</p>
+              <CardContent className="p-5 text-center">
+                <p className="text-sm text-white/50 mb-1 flex items-center justify-center gap-1.5">
+                  <Trophy className="w-4 h-4" /> 현재 상금 풀
+                </p>
                 <p className={cn(
-                  "text-3xl font-bold",
-                  color === 'cyan' ? 'text-cyan-400' : 
+                  "text-3xl font-display font-black tracking-wide",
+                  color === 'green' ? 'text-green-400' :
+                  color === 'cyan' ? 'text-cyan-400' :
                   color === 'magenta' ? 'text-pink-400' : 'text-yellow-400'
                 )}>
                   {formatMoney(prizePool)}
@@ -1042,7 +1052,8 @@ export default function GameRoomPage() {
             <motion.div
               initial={{ scale: 0.5, y: 50 }}
               animate={{ scale: 1, y: 0 }}
-              className="bg-gradient-to-br from-purple-900 to-black p-8 rounded-2xl border border-yellow-500/50 text-center max-w-md mx-4"
+              transition={{ type: "spring", stiffness: 260, damping: 20 }}
+              className="glass-card p-8 rounded-2xl border-yellow-500/50 shadow-[0_0_60px_-12px_rgba(255,215,0,0.5)] text-center max-w-md mx-4"
               onClick={e => e.stopPropagation()}
             >
               {amIWinner ? (

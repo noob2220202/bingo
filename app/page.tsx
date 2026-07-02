@@ -175,13 +175,7 @@ export default function HomePage() {
     return (
       <div className="min-h-screen cyber-grid-bg">
         {/* 히어로 섹션 */}
-        <section className="relative py-20 overflow-hidden">
-          <div className="absolute inset-0">
-            <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-cyan/20 rounded-full blur-3xl animate-pulse" />
-            <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon-magenta/20 rounded-full blur-3xl animate-pulse" />
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-neon-gold/10 rounded-full blur-3xl" />
-          </div>
-
+        <section className="relative py-24 overflow-hidden">
           <div className="container mx-auto px-4 relative z-10">
             <div className="text-center max-w-4xl mx-auto">
               <motion.div
@@ -189,18 +183,19 @@ export default function HomePage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8 }}
               >
-                <Badge variant="gold" className="mb-6 text-lg px-6 py-2">
-                  <Sparkles className="w-4 h-4 mr-2" />
+                <span className="chip chip-cyan mb-8 text-sm px-5 py-2">
+                  <Sparkles className="w-4 h-4" />
                   실시간 멀티플레이어 빙고 게임
-                </Badge>
+                  <span className="live-dot ml-1" />
+                </span>
 
-                <h1 className="text-6xl lg:text-8xl font-display font-black mb-6">
+                <h1 className="text-6xl lg:text-8xl font-display font-black mb-6 tracking-tight heading-glow">
                   <span className="text-white">BINGO</span>
-                  <span className="bg-gradient-to-r from-neon-cyan via-neon-magenta to-neon-gold bg-clip-text text-transparent"> BLITZ</span>
+                  <span className="text-gradient-animated"> BLITZ</span>
                 </h1>
 
-                <p className="text-2xl text-white/70 mb-4">
-                  3줄 빙고를 먼저 완성하고 <span className="text-neon-gold font-bold">상금</span>을 획득하세요!
+                <p className="text-2xl text-white/75 mb-4">
+                  3줄 빙고를 먼저 완성하고 <span className="text-neon-gold font-bold drop-shadow-[0_0_12px_rgba(255,215,0,0.5)]">상금</span>을 획득하세요!
                 </p>
                 <p className="text-lg text-white/50 mb-10">
                   전 세계 플레이어들과 실시간으로 경쟁하는 새로운 빙고 경험
@@ -244,9 +239,9 @@ export default function HomePage() {
         </section>
 
         {/* 실시간 통계 */}
-        <section className="py-12 border-y border-white/10 bg-black/30">
+        <section className="py-14">
           <div className="container mx-auto px-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto">
               {[
                 { label: '진행된 게임', value: formatNumber(stats.totalGames), icon: Gamepad2, color: 'cyan' },
                 { label: '누적 상금', value: formatMoney(stats.totalPrize), icon: Trophy, color: 'gold' },
@@ -258,15 +253,15 @@ export default function HomePage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="text-center"
+                  className="glass-card card-lift rounded-2xl p-6 text-center"
                 >
-                  <stat.icon className={cn("w-8 h-8 mx-auto mb-2", `text-neon-${stat.color}`)} />
+                  <stat.icon className={cn("w-8 h-8 mx-auto mb-3", `text-neon-${stat.color}`)} />
                   {statsLoaded ? (
                     <p className={cn("text-3xl font-display font-black", `text-neon-${stat.color}`)}>{stat.value}</p>
                   ) : (
                     <Skeleton className="h-9 w-24 mx-auto my-0.5" />
                   )}
-                  <p className="text-white/60 text-sm mt-1">{stat.label}</p>
+                  <p className="text-white/60 text-sm mt-1.5">{stat.label}</p>
                 </motion.div>
               ))}
             </div>
@@ -317,11 +312,14 @@ export default function HomePage() {
                   viewport={{ once: true }}
                   transition={{ delay: i * 0.2 }}
                 >
-                  <Card className="bg-black/40 border-white/10 h-full hover:border-white/30 transition-all group">
+                  <Card className="card-lift shine h-full group">
                     <CardContent className="p-8 text-center">
                       <div className={cn(
-                        "w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center",
-                        `bg-neon-${item.color}/20 group-hover:bg-neon-${item.color}/30 transition-all`
+                        "w-20 h-20 rounded-2xl mx-auto mb-6 flex items-center justify-center transition-all group-hover:scale-110 duration-300",
+                        `bg-neon-${item.color}/15 group-hover:bg-neon-${item.color}/25`,
+                        item.color === 'cyan' && 'shadow-[0_0_30px_-8px_rgba(0,245,255,0.4)]',
+                        item.color === 'magenta' && 'shadow-[0_0_30px_-8px_rgba(255,0,170,0.4)]',
+                        item.color === 'gold' && 'shadow-[0_0_30px_-8px_rgba(255,215,0,0.4)]'
                       )}>
                         <item.icon className={cn("w-10 h-10", `text-neon-${item.color}`)} />
                       </div>
@@ -364,14 +362,23 @@ export default function HomePage() {
                   className={cn("relative", room.popular && "md:-mt-4 md:mb-4")}
                 >
                   {room.popular && (
-                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 bg-neon-magenta">
-                      인기
+                    <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 z-10 bg-neon-magenta shadow-[0_0_20px_-4px_rgba(255,0,170,0.8)]">
+                      ⭐ 인기
                     </Badge>
                   )}
                   <Card className={cn(
-                    "bg-black/40 border-2 transition-all h-full",
-                    `border-neon-${room.color}/50 hover:border-neon-${room.color}`
+                    "card-lift shine relative overflow-hidden h-full",
+                    room.color === 'cyan' && 'border-neon-cyan/30 hover:border-neon-cyan/70',
+                    room.color === 'magenta' && 'border-neon-magenta/30 hover:border-neon-magenta/70',
+                    room.color === 'gold' && 'border-neon-gold/30 hover:border-neon-gold/70'
                   )}>
+                    {/* 상단 액센트 바 */}
+                    <div className={cn(
+                      "absolute top-0 left-0 right-0 h-1",
+                      room.color === 'cyan' && 'bg-gradient-to-r from-transparent via-neon-cyan to-transparent',
+                      room.color === 'magenta' && 'bg-gradient-to-r from-transparent via-neon-magenta to-transparent',
+                      room.color === 'gold' && 'bg-gradient-to-r from-transparent via-neon-gold to-transparent'
+                    )} />
                     <CardContent className="p-8 text-center">
                       <h3 className={cn("text-2xl font-display font-bold mb-2", `text-neon-${room.color}`)}>
                         {room.name}
@@ -417,7 +424,7 @@ export default function HomePage() {
                     transition={{ delay: i * 0.1 }}
                   >
                     <Card className={cn(
-                      "bg-black/40 border-white/10",
+                      "card-lift",
                       winner.isJackpot && "border-neon-gold animate-pulse"
                     )}>
                       <CardContent className="p-4 text-center">
@@ -437,11 +444,13 @@ export default function HomePage() {
         {/* CTA */}
         <section className="py-20">
           <div className="container mx-auto px-4">
-            <Card className="bg-gradient-to-r from-neon-cyan/20 via-neon-magenta/20 to-neon-gold/20 border-white/20">
-              <CardContent className="p-12 text-center">
-                <Gift className="w-16 h-16 mx-auto text-neon-gold mb-6" />
-                <h2 className="text-4xl font-display font-bold text-white mb-4">
-                  지금 가입하고 시작하세요!
+            <Card className="shine relative overflow-hidden border-white/15">
+              <div className="absolute inset-0 bg-gradient-to-r from-neon-cyan/15 via-neon-magenta/15 to-neon-gold/15" aria-hidden="true" />
+              <CardContent className="relative p-12 text-center">
+                <Gift className="w-16 h-16 mx-auto text-neon-gold mb-6 drop-shadow-[0_0_20px_rgba(255,215,0,0.5)]" />
+                <h2 className="text-4xl font-display font-bold mb-4">
+                  <span className="text-white">지금 가입하고 </span>
+                  <span className="text-gradient-animated">시작하세요!</span>
                 </h2>
                 <p className="text-white/60 text-lg mb-8">
                   간단한 회원가입 후 바로 게임에 참여할 수 있습니다
@@ -506,11 +515,6 @@ export default function HomePage() {
 
       {/* 히어로 섹션 */}
       <section className="relative py-16 overflow-hidden">
-        <div className="absolute inset-0">
-          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-neon-cyan/10 rounded-full blur-3xl" />
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-neon-magenta/10 rounded-full blur-3xl" />
-        </div>
-
         <div className="container mx-auto px-4 relative z-10">
           {/* 환영 메시지 */}
           <motion.div
@@ -518,15 +522,15 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             className="text-center mb-8"
           >
-            <Badge variant="cyan" className="mb-4">
-              <Sparkles className="w-3 h-3 mr-1" />
+            <span className="chip chip-cyan mb-5">
+              <Sparkles className="w-3.5 h-3.5" />
               라운드 #{gameState.round} 진행 중
-              {isConnected && <span className="ml-2 text-green-400">●</span>}
-            </Badge>
-            
-            <h1 className="text-4xl lg:text-5xl font-display font-black mb-2">
+              {isConnected && <span className="live-dot ml-1" />}
+            </span>
+
+            <h1 className="text-4xl lg:text-5xl font-display font-black mb-2 heading-glow">
               <span className="text-white">안녕하세요, </span>
-              <span className="text-neon-cyan">{user?.nickname}</span>
+              <span className="text-gradient-animated">{user?.nickname}</span>
               <span className="text-white">님!</span>
             </h1>
             <p className="text-white/60 text-lg">오늘의 행운을 잡아보세요</p>
@@ -539,7 +543,7 @@ export default function HomePage() {
             transition={{ delay: 0.1 }}
             className="max-w-md mx-auto mb-8"
           >
-            <Card className="bg-black/60 border-neon-gold/50">
+            <Card className="border-neon-gold/40 shadow-[0_0_40px_-12px_rgba(255,215,0,0.35)]">
               <CardContent className="p-6">
                 <div className="flex items-center justify-between">
                   <div>
@@ -575,7 +579,7 @@ export default function HomePage() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
             >
-              <Card className="bg-black/40 border-white/10 h-full">
+              <Card className="h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
                     <Clock className="w-5 h-5 text-neon-cyan" />
@@ -616,7 +620,7 @@ export default function HomePage() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.3 }}
             >
-              <Card className="bg-black/40 border-white/10 h-full">
+              <Card className="h-full">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
                     <TrendingUp className="w-5 h-5 text-neon-magenta" />
@@ -662,8 +666,11 @@ export default function HomePage() {
               ].map((room) => (
                 <Link key={room.id} href={`/room/${room.id}`}>
                   <Card className={cn(
-                    "bg-black/40 border-white/10 hover:border-white/30 transition-all cursor-pointer",
-                    `hover:border-neon-${room.color}/50`
+                    "card-lift shine cursor-pointer",
+                    room.color === 'green' && 'hover:border-neon-green/50',
+                    room.color === 'cyan' && 'hover:border-neon-cyan/50',
+                    room.color === 'magenta' && 'hover:border-neon-magenta/50',
+                    room.color === 'gold' && 'hover:border-neon-gold/50'
                   )}>
                     <CardContent className="p-4 text-center">
                       <p className={cn("font-bold", `text-neon-${room.color}`)}>{room.name}</p>
@@ -683,7 +690,7 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
             >
-              <Card className="bg-black/40 border-white/10">
+              <Card>
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2 text-white">
                     <Trophy className="w-5 h-5 text-neon-gold" />
@@ -726,7 +733,7 @@ export default function HomePage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
             >
-              <Card className="bg-black/40 border-white/10">
+              <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="flex items-center gap-2 text-white">

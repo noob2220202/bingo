@@ -60,6 +60,7 @@ export default function LobbyPage() {
   const socketRef = useRef<Socket | null>(null);
 
   const [isConnected, setIsConnected] = useState(false);
+  const [authChecked, setAuthChecked] = useState(false);
   const [selectedRoom, setSelectedRoom] = useState<typeof ROOM_DEFINITIONS[0] | null>(null);
   const [showDialog, setShowDialog] = useState(false);
   const [filter, setFilter] = useState<'all' | 'ROOM_10000' | 'ROOM_20000' | 'ROOM_50000' | 'ROOM_100000'>('all');
@@ -94,27 +95,17 @@ export default function LobbyPage() {
     }
   }, []);
 
-  // 로그인 체크
+  // 로그인 체크: 서버 인증 확인이 끝난 뒤에만 리다이렉트 (새로고침 시 오탐 방지)
   useEffect(() => {
-    const checkLogin = async () => {
-      await fetchUser();
-    };
-    checkLogin();
+    fetchUser().finally(() => setAuthChecked(true));
     loadRoomStatuses();
   }, [fetchUser, loadRoomStatuses]);
 
-  // 로그인 안되면 리다이렉트
   useEffect(() => {
-    if (!isLoggedIn && !user) {
-      // 잠시 대기 후 체크 (fetchUser 완료 대기)
-      const timer = setTimeout(() => {
-        if (!isLoggedIn) {
-          router.push('/login');
-        }
-      }, 500);
-      return () => clearTimeout(timer);
+    if (authChecked && !isLoggedIn) {
+      router.push('/login');
     }
-  }, [isLoggedIn, user, router]);
+  }, [authChecked, isLoggedIn, router]);
 
   // 소켓 연결
   useEffect(() => {
@@ -253,13 +244,16 @@ export default function LobbyPage() {
         {/* 헤더 */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">게임 로비</h1>
+            <h1 className="text-3xl font-display font-black mb-2 heading-glow">
+              <span className="text-white">게임 </span>
+              <span className="text-gradient-animated">로비</span>
+            </h1>
             <p className="text-white/60">방을 선택하고 빙고 게임에 참여하세요</p>
           </div>
 
           <div className="flex items-center gap-4">
             {/* 게임 상태 */}
-            <Card className="bg-black/40 border-white/10">
+            <Card>
               <CardContent className="p-4 flex items-center gap-4">
                 <div className="text-center">
                   <p className="text-xs text-white/40">라운드 #{gameState.round}</p>
@@ -280,7 +274,7 @@ export default function LobbyPage() {
             </Card>
 
             {/* 잔액 */}
-            <Card className="bg-black/40 border-white/10">
+            <Card className="border-neon-gold/25 shadow-[0_0_24px_-10px_rgba(255,215,0,0.4)]">
               <CardContent className="p-4 flex items-center gap-2">
                 <Wallet className="w-5 h-5 text-neon-gold" />
                 <span className="text-xl font-bold text-white">{formatMoney(user.balance || 0)}</span>
@@ -339,9 +333,9 @@ export default function LobbyPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.03 }}
               >
-                <Card 
+                <Card
                   className={cn(
-                    "relative overflow-hidden cursor-pointer transition-all hover:scale-[1.02] bg-black/40",
+                    "card-lift shine relative overflow-hidden cursor-pointer",
                     theme.border, theme.borderHover,
                     (isFull || isLocked) && 'opacity-60'
                   )}
@@ -353,6 +347,11 @@ export default function LobbyPage() {
                     handleJoinRoom(room);
                   }}
                 >
+                  {/* 상단 액센트 바 */}
+                  <div
+                    className={cn("absolute top-0 left-0 right-0 h-0.5 opacity-80", theme.bg)}
+                    style={{ maskImage: 'linear-gradient(90deg, transparent, black 30%, black 70%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, transparent, black 30%, black 70%, transparent)' }}
+                  />
                   {/* 잠금 오버레이 */}
                   {isLocked && (
                     <div className="absolute inset-0 bg-black/60 flex items-center justify-center z-10">
@@ -441,7 +440,7 @@ export default function LobbyPage() {
 
       {/* 잔액 부족 다이얼로그 */}
       <Dialog open={showDialog} onOpenChange={setShowDialog}>
-        <DialogContent className="bg-gray-900 border-white/10 text-white">
+        <DialogContent className="text-white">
           <DialogHeader>
             <DialogTitle>잔액 부족</DialogTitle>
             <DialogDescription className="text-white/60">

@@ -18,7 +18,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko" className="dark">
-      <body className="min-h-screen bg-game-dark text-white antialiased">
+      <body className="min-h-screen text-white antialiased">
+        {/* 전역 배경 이펙트: 오로라 오브 + 그리드 + 비네트 */}
+        <div className="bg-fx" aria-hidden="true">
+          <div className="bg-fx-grid" />
+          <div className="bg-fx-orb bg-fx-orb-cyan" />
+          <div className="bg-fx-orb bg-fx-orb-magenta" />
+          <div className="bg-fx-orb bg-fx-orb-gold" />
+          <div className="bg-fx-vignette" />
+        </div>
         <Navbar />
         <main className="pt-16">
           {children}
